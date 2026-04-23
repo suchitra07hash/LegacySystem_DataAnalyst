@@ -1,0 +1,157 @@
+# LegacySystem_Analyst - Quick Reference Card
+
+## 🚀 Start Analysis in 30 Seconds
+
+```bash
+# Navigate to project
+cd "c:\Users\suchitra.sahoo\OneDrive - Accenture\LegacySystem_DataAnalyst"
+
+# Run analysis
+python run_analyst.py
+
+# View results
+# → Database_Analysis_Report.pptx
+# → er_diagram.png
+```
+
+---
+
+## 📝 Common Commands
+
+```bash
+# Test setup
+python test_agent.py
+
+# Generate analysis
+python generate_analysis.py
+
+# View help
+python run_analyst.py --help
+
+# Custom database
+python run_analyst.py --db-path ./mydb.db
+
+# With email
+python run_analyst.py --email-enabled --email-password "xxxx xxxx xxxx xxxx"
+```
+
+---
+
+## ⚙️ Configuration
+
+**File:** `config.json`
+
+**Key Settings:**
+```json
+{
+  "database": {
+    "type": "sqlite|mysql|postgresql|mssql",
+    "sqlite": { "database_path": "path/to/db" }
+  },
+  "email": {
+    "enabled": true|false,
+    "password": "gmail-app-password"
+  }
+}
+```
+
+---
+
+## 📚 Documentation Files
+
+| File | Purpose |
+|------|---------|
+| `README.md` | Overview & examples |
+| `AGENT_INSTRUCTIONS.md` | Complete user guide |
+| `DEPLOYMENT_SUMMARY.md` | Setup checklist |
+| `EMAIL_TEMPLATES.py` | Sharing templates |
+
+---
+
+## 🔑 Key Features
+
+✅ Multi-RDBMS support (SQLite, MySQL, PostgreSQL, SQL Server)  
+✅ Automatic schema reverse engineering  
+✅ Entity classification & relationship detection  
+✅ Professional PowerPoint reports  
+✅ High-resolution ER diagrams  
+✅ Email distribution (Gmail)  
+✅ Banking domain insights  
+
+---
+
+## 📊 Output Files
+
+| File | Content |
+|------|---------|
+| `Database_Analysis_Report.pptx` | 10+ slide presentation |
+| `er_diagram.png` | Visual ER diagram |
+| `analyst.log` | Execution log |
+
+---
+
+## 🧪 Verification
+
+```bash
+# Test everything
+python test_agent.py
+
+# Expected result
+# ✓ PASS: Module Imports
+# ✓ PASS: Configuration
+# ✓ PASS: Database Connectivity
+# ✓ PASS: Schema Analysis
+```
+
+---
+
+## 📧 Share with Colleague
+
+**Steps:**
+1. Copy entire folder to colleague
+2. Run: `pip install -r requirements.txt`
+3. Edit `config.json` with database details
+4. Run: `python run_analyst.py`
+
+---
+
+## 🆘 Quick Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| ModuleNotFoundError | `pip install -r requirements.txt` |
+| Connection failed | Check database path in config.json |
+| Email failed | Verify Gmail app password format |
+| No output | Check write permissions |
+
+---
+
+## 📞 Contact
+
+- **Primary:** suchitra.sahoo@accenture.com
+- **Secondary:** jeetu.rawal@accenture.com
+
+---
+
+## ⏱️ Expected Runtime
+
+- **Total time:** 15-30 seconds
+- **Database connection:** < 1 sec
+- **Analysis:** 2-5 sec
+- **Diagram generation:** 2-5 sec
+- **Report creation:** 3-5 sec
+
+---
+
+## 🎯 Quick Links
+
+- Run agent: `python run_analyst.py`
+- Test setup: `python test_agent.py`
+- Full docs: Open `AGENT_INSTRUCTIONS.md`
+- Share template: Open `EMAIL_TEMPLATES.py`
+
+---
+
+**Version:** 1.0 | **Status:** ✅ Ready | **Date:** April 23, 2026
+
+*Keep this card handy for quick reference!*

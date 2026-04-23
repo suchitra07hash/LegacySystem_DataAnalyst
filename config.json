@@ -1,0 +1,53 @@
+{
+  "database": {
+    "type": "sqlite",
+    "sqlite": {
+      "database_path": "C:\\Users\\suchitra.sahoo\\OneDrive - Accenture\\LegacySystem_DataAnalyst\\banking.db"
+    },
+    "mysql": {
+      "host": "localhost",
+      "port": 3306,
+      "user": "root",
+      "password": "password",
+      "database": "banking_db"
+    },
+    "postgresql": {
+      "host": "localhost",
+      "port": 5432,
+      "user": "postgres",
+      "password": "password",
+      "database": "banking_db"
+    },
+    "mssql": {
+      "host": "localhost",
+      "port": 1433,
+      "user": "sa",
+      "password": "password",
+      "database": "banking_db"
+    }
+  },
+  "email": {
+    "enabled": true,
+    "sender_email": "suchitra.sahoo@gmail.com",
+    "password": "Oc4jadmin@gmail",
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "notes": "Set enabled to true and update password with your Gmail App Password from https://myaccount.google.com/apppasswords"
+  },
+  "recipients": {
+    "primary": "suchitra.sahoo@accenture.com",
+    "secondary": "jeetu.rawal@accenture.com"
+  },
+  "output": {
+    "report_filename": "Database_Analysis_Report.pptx",
+    "diagram_filename": "er_diagram.png",
+    "output_directory": "./"
+  },
+  "analysis": {
+    "include_row_counts": true,
+    "include_business_insights": true,
+    "generate_er_diagram": true,
+    "generate_powerpoint": true
+  }
+}
+

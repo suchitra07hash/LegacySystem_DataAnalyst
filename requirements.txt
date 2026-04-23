@@ -1,0 +1,21 @@
+# Core Database Connectivity
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+pymysql>=1.0.0
+pyodbc>=4.0.0
+
+# PowerPoint Generation
+python-pptx>=0.6.21
+
+# Data Visualization
+matplotlib>=3.5.0
+numpy>=1.20.0
+
+# Email Functionality
+secure-smtplib>=0.1.1
+
+# Testing & Data Generation
+faker>=8.0.0
+
+# Utilities
+python-dotenv>=0.19.0

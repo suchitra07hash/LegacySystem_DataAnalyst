@@ -1,0 +1,253 @@
+from db_setup import Base, Session, Branch, Product, Customer, DepositAccount, DepositTransaction, LoanAccount, engine
+from faker import Faker
+from datetime import datetime, timedelta
+import random
+from decimal import Decimal
+
+fake = Faker()
+session = Session()
+
+# Clear existing data
+session.query(DepositTransaction).delete()
+session.query(DepositAccount).delete()
+session.query(LoanAccount).delete()
+session.query(Customer).delete()
+session.query(Product).delete()
+session.query(Branch).delete()
+session.commit()
+
+print("Loading production-like dummy data...\n")
+
+# ============================================================================
+# 1. Create Branches (20 branches across US)
+# ============================================================================
+print("Loading Branches...")
+branches = []
+regions = ['NW', 'NE', 'SW', 'SE', 'MW', 'SC']
+states = ['CA', 'NY', 'TX', 'FL', 'IL', 'PA', 'OH', 'GA', 'NC', 'MI', 'NJ', 'VA', 'WA', 'AZ', 'MA', 'TN', 'LA', 'CO', 'MD', 'MN']
+
+for i in range(20):
+    branch = Branch(
+        branch_id=f'BR{i:05d}',
+        branch_nm=fake.company() + ' Branch',
+        city_nm=fake.city(),
+        state_cd=random.choice(states),
+        zip_cd=fake.postcode(),
+        phone_nr=fake.phone_number()[:14],
+        routing_nr=str(random.randint(10000000, 99999999)),
+        open_dt=fake.date_between(start_date='-10y'),
+        branch_stat_cd=random.choice(['A', 'I']),  # Active or Inactive
+        rgn_cd=random.choice(regions),
+        crtd_ts=datetime.now(),
+        updt_ts=datetime.now()
+    )
+    branches.append(branch)
+    session.add(branch)
+
+session.commit()
+print(f"✓ Created {len(branches)} branches\n")
+
+# ============================================================================
+# 2. Create Products (15 products - deposits and loans)
+# ============================================================================
+print("Loading Products...")
+products = []
+product_types = [
+    ('SAV', 'Savings', 'SAVINGS'),
+    ('CHK', 'Checking', 'CHECKING'),
+    ('MMK', 'Money Market', 'DEPOSIT'),
+    ('CDA', 'CD Account', 'DEPOSIT'),
+    ('PRL', 'Personal Loan', 'LOAN'),
+    ('HML', 'Home Loan', 'LOAN'),
+    ('CRL', 'Car Loan', 'LOAN'),
+    ('BLN', 'Business Loan', 'LOAN'),
+]
+
+for i, (typ_cd, typ_nm, sub_typ) in enumerate(product_types):
+    for j in range(2):  # 2 variants per type
+        product = Product(
+            prod_cd=f'{typ_cd}{j:03d}',
+            prod_nm=f'{typ_nm} - Variant {j+1}',
+            prod_typ_cd=typ_cd[0],
+            prod_sub_typ=sub_typ,
+            min_amt=Decimal(str(random.randint(100, 5000))),
+            max_amt=Decimal(str(random.randint(100000, 500000))),
+            base_rate=Decimal(str(round(random.uniform(0.5, 8.5), 3))),
+            tenure_mo=random.choice([None, 12, 24, 36, 60, 120]),
+            prod_desc=f'{typ_nm} product with competitive rates',
+            eff_dt=fake.date_between(start_date='-5y'),
+            exp_dt=None if random.random() > 0.3 else fake.date_between(start_date='-1y'),
+            crtd_ts=datetime.now()
+        )
+        products.append(product)
+        session.add(product)
+
+session.commit()
+print(f"✓ Created {len(products)} products\n")
+
+# ============================================================================
+# 3. Create Customers (500 customers)
+# ============================================================================
+print("Loading Customers...")
+customers = []
+
+for i in range(500):
+    birth_dt = fake.date_of_birth(minimum_age=18, maximum_age=80)
+    customer = Customer(
+        cust_id=f'CUST{i:06d}',
+        branch_id=random.choice(branches).branch_id,
+        first_nm=fake.first_name(),
+        last_nm=fake.last_name(),
+        birth_dt=birth_dt,
+        ssn_last4=str(random.randint(1000, 9999)),
+        email_tx=fake.email(),
+        phone_nr=fake.phone_number()[:14],
+        addr1_tx=fake.street_address(),
+        city_nm=fake.city(),
+        state_cd=random.choice(states),
+        zip_cd=fake.postcode(),
+        kyc_stat_cd=random.choice(['P', 'V', 'R']),  # Pending, Verified, Rejected
+        cred_score_nr=random.randint(300, 850),
+        cust_since_dt=fake.date_between(start_date='-10y'),
+        cust_stat_cd=random.choice(['A', 'I', 'S']),  # Active, Inactive, Suspended
+        cust_seg_cd=random.choice(['GOLD', 'SLVR', 'BRNZ', 'STND']),
+        crtd_ts=datetime.now(),
+        updt_ts=datetime.now()
+    )
+    customers.append(customer)
+    session.add(customer)
+
+session.commit()
+print(f"✓ Created {len(customers)} customers\n")
+
+# ============================================================================
+# 4. Create Deposit Accounts (1000 deposit accounts)
+# ============================================================================
+print("Loading Deposit Accounts...")
+deposit_accounts = []
+deposit_products = [p for p in products if p.prod_typ_cd in ['S', 'C', 'M']]
+
+for i in range(1000):
+    open_dt = fake.date_between(start_date='-8y')
+    deposit_account = DepositAccount(
+        acct_id=f'DA{i:08d}',
+        cust_id=random.choice(customers).cust_id,
+        prod_cd=random.choice(deposit_products).prod_cd,
+        branch_id=random.choice(branches).branch_id,
+        acct_nr=str(random.randint(1000000000000000, 9999999999999999)),
+        acct_typ_cd=random.choice(['SAV', 'CHK', 'MMK']),
+        open_dt=open_dt,
+        matur_dt=None if random.random() > 0.3 else open_dt + timedelta(days=random.randint(180, 1825)),
+        cur_bal_am=Decimal(str(round(random.uniform(100, 50000), 2))),
+        avail_bal_am=Decimal(str(round(random.uniform(100, 50000), 2))),
+        int_rate=Decimal(str(round(random.uniform(0.1, 6.5), 3))),
+        int_ytd_am=Decimal(str(round(random.uniform(0, 5000), 2))),
+        od_lmt_am=Decimal(str(round(random.uniform(0, 10000), 2))) if random.random() > 0.5 else None,
+        ccy_cd='USD',
+        acct_stat_cd=random.choice(['A', 'C', 'F']),  # Active, Closed, Frozen
+        last_txn_dt=fake.date_between(start_date='-30d'),
+        close_dt=None if random.random() > 0.2 else fake.date_between(start_date='-2y'),
+        crtd_ts=datetime.now(),
+        updt_ts=datetime.now()
+    )
+    deposit_accounts.append(deposit_account)
+    session.add(deposit_account)
+
+session.commit()
+print(f"✓ Created {len(deposit_accounts)} deposit accounts\n")
+
+# ============================================================================
+# 5. Create Deposit Transactions (5000 transactions)
+# ============================================================================
+print("Loading Deposit Transactions...")
+txn_types = ['D', 'W', 'T', 'I']  # Deposit, Withdrawal, Transfer, Interest
+txn_channels = ['ATM', 'ONL', 'MOB', 'BRN', 'CHK']  # ATM, Online, Mobile, Branch, Check
+
+transaction_count = 0
+for account in deposit_accounts[:500]:  # 5000 txns across ~500 accounts
+    num_txns = random.randint(5, 15)
+    
+    for txn_idx in range(num_txns):
+        txn_dt = fake.date_time_between(start_date='-6m')
+        transaction = DepositTransaction(
+            txn_id=f'TXN{transaction_count:09d}',
+            acct_id=account.acct_id,
+            txn_dt=txn_dt,
+            val_dt=txn_dt.date(),
+            txn_typ_cd=random.choice(txn_types),
+            txn_chnl_cd=random.choice(txn_channels),
+            txn_am=Decimal(str(round(random.uniform(10, 5000), 2))),
+            run_bal_am=Decimal(str(round(random.uniform(100, 50000), 2))),
+            txn_desc_tx=fake.sentence(nb_words=5),
+            ref_nr=f'REF{random.randint(100000, 999999)}',
+            txn_stat_cd=random.choice(['P', 'C', 'F']),  # Pending, Completed, Failed
+            crtd_ts=datetime.now()
+        )
+        session.add(transaction)
+        transaction_count += 1
+
+session.commit()
+print(f"✓ Created {transaction_count} deposit transactions\n")
+
+# ============================================================================
+# 6. Create Loan Accounts (300 loan accounts)
+# ============================================================================
+print("Loading Loan Accounts...")
+loan_products = [p for p in products if p.prod_typ_cd in ['L']]
+loan_accounts = []
+
+for i in range(300):
+    disb_dt = fake.date_between(start_date='-5y')
+    tenure_mo = random.choice([12, 24, 36, 60, 120])
+    coll_val = Decimal(str(round(random.uniform(20000, 500000), 2))) if random.random() > 0.3 else None
+    
+    loan_account = LoanAccount(
+        loan_id=f'LOAN{i:06d}',
+        appl_id=f'APPL{random.randint(100000, 999999)}',
+        cust_id=random.choice(customers).cust_id,
+        branch_id=random.choice(branches).branch_id,
+        prod_cd=random.choice(loan_products).prod_cd,
+        loan_nr=str(random.randint(10000000000000, 99999999999999)),
+        loan_typ_cd=random.choice(['PERS', 'HOME', 'AUTO', 'BIZZ']),
+        disb_dt=disb_dt,
+        matur_dt=disb_dt + timedelta(days=tenure_mo*30),
+        orig_am=Decimal(str(round(random.uniform(10000, 500000), 2))),
+        outst_bal_am=Decimal(str(round(random.uniform(5000, 450000), 2))),
+        int_rate=Decimal(str(round(random.uniform(3.5, 12.5), 3))),
+        rate_typ_cd=random.choice(['F', 'V']),  # Fixed, Variable
+        tenr_mo=tenure_mo,
+        emi_am=Decimal(str(round(random.uniform(500, 10000), 2))),
+        emi_due_dy=random.randint(1, 28),
+        nxt_due_dt=fake.date_between(start_date='-30d', end_date='+30d'),
+        tot_paid_am=Decimal(str(round(random.uniform(0, 100000), 2))),
+        tot_int_paid_am=Decimal(str(round(random.uniform(0, 50000), 2))),
+        coll_typ_cd=random.choice([None, 'PROP', 'VEHI', 'GOLD']),
+        coll_val_am=coll_val,
+        loan_ofcr_tx=fake.name(),
+        loan_stat_cd=random.choice(['AC', 'CL', 'DF', 'AR']),  # Active, Closed, Default, Arrear
+        crtd_ts=datetime.now(),
+        updt_ts=datetime.now()
+    )
+    loan_accounts.append(loan_account)
+    session.add(loan_account)
+
+session.commit()
+print(f"✓ Created {len(loan_accounts)} loan accounts\n")
+
+# ============================================================================
+# Summary
+# ============================================================================
+print("\n" + "="*60)
+print("DATA LOADING SUMMARY")
+print("="*60)
+print(f"Branches:              {len(branches):>6}")
+print(f"Products:              {len(products):>6}")
+print(f"Customers:             {len(customers):>6}")
+print(f"Deposit Accounts:      {len(deposit_accounts):>6}")
+print(f"Deposit Transactions:  {transaction_count:>6}")
+print(f"Loan Accounts:         {len(loan_accounts):>6}")
+print("="*60)
+print("✓ Production-like dummy data loaded successfully!")
+print("="*60)
+
+session.close()
